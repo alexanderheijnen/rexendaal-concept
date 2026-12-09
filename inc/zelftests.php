@@ -7,7 +7,7 @@
  * en meldt de deelnemer aan bij MailerLite (groep "Test jezelf"), als die koppeling is ingesteld.
  * De antwoorden zitten in de link zelf; de site slaat geen testresultaten op.
  *
- * MailerLite instellen in wp-config.php (niet in de code):
+ * MailerLite instellen: wp-admin -> Instellingen -> Test jezelf (API-sleutel), of in wp-config.php:
  *   define( 'RX_ML_API_KEY', '...' );     // API-sleutel van het Rexendaal-account
  *   define( 'RX_ML_GROUP_ID', '...' );    // id van de groep "Test jezelf"
  */
@@ -179,24 +179,74 @@ function rx_zt_handle_optin( WP_REST_Request $req ) {
 	return array( 'ok' => true );
 }
 
+function rx_zt_ml_key() {
+	if ( defined( 'RX_ML_API_KEY' ) && RX_ML_API_KEY ) { return RX_ML_API_KEY; }
+	return trim( (string) get_option( 'rx_ml_api_key', '' ) );
+}
+function rx_zt_ml_group() {
+	if ( defined( 'RX_ML_GROUP_ID' ) && RX_ML_GROUP_ID ) { return (string) RX_ML_GROUP_ID; }
+	$g = trim( (string) get_option( 'rx_ml_group_id', '' ) );
+	return $g ? $g : '206379673245976558'; // groep "Test jezelf" in het Rexendaal-account
+}
+
 function rx_zt_mailerlite( $email, $naam, $title, $kern, $url, $ip ) {
-	if ( ! defined( 'RX_ML_API_KEY' ) || ! RX_ML_API_KEY ) { return; }
+	$key = rx_zt_ml_key();
+	if ( ! $key ) { return; }
 	$body = array(
 		'email'       => $email,
 		'fields'      => array( 'name' => $naam, 'zt_test' => $title, 'zt_uitslag' => $kern, 'zt_rapport_url' => $url ),
+		'groups'      => array( rx_zt_ml_group() ),
 		'status'      => 'active',
 		'opted_in_at' => gmdate( 'Y-m-d H:i:s' ),
 		'optin_ip'    => $ip,
 	);
-	if ( defined( 'RX_ML_GROUP_ID' ) && RX_ML_GROUP_ID ) { $body['groups'] = array( (string) RX_ML_GROUP_ID ); }
 	$res = wp_remote_post( 'https://connect.mailerlite.com/api/subscribers', array(
 		'timeout' => 10,
-		'headers' => array( 'Authorization' => 'Bearer ' . RX_ML_API_KEY, 'Content-Type' => 'application/json', 'Accept' => 'application/json' ),
+		'headers' => array( 'Authorization' => 'Bearer ' . $key, 'Content-Type' => 'application/json', 'Accept' => 'application/json' ),
 		'body'    => wp_json_encode( $body ),
 	) );
-	if ( is_wp_error( $res ) || wp_remote_retrieve_response_code( $res ) >= 300 ) {
-		error_log( 'Rexendaal zelftest: aanmelden bij MailerLite mislukt: ' . ( is_wp_error( $res ) ? $res->get_error_message() : wp_remote_retrieve_body( $res ) ) );
+	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
+	update_option( 'rx_ml_last', array( 'time' => current_time( 'mysql' ), 'code' => $code, 'msg' => is_wp_error( $res ) ? $res->get_error_message() : mb_substr( wp_remote_retrieve_body( $res ), 0, 300 ) ), false );
+	if ( $code < 200 || $code >= 300 ) {
+		error_log( 'Rexendaal zelftest: aanmelden bij MailerLite mislukt (' . $code . ')' );
 	}
+}
+
+/* Instellingen -> Test jezelf: MailerLite-koppeling */
+add_action( 'admin_menu', function () {
+	add_options_page( 'Test jezelf', 'Test jezelf', 'manage_options', 'rx-zelftests', 'rx_zt_settings_page' );
+} );
+add_action( 'admin_init', function () {
+	register_setting( 'rx_zelftests', 'rx_ml_api_key', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
+	register_setting( 'rx_zelftests', 'rx_ml_group_id', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
+} );
+function rx_zt_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	$key  = rx_zt_ml_key();
+	$last = get_option( 'rx_ml_last' );
+	?>
+	<div class="wrap">
+		<h1>Test jezelf: MailerLite</h1>
+		<p>Wie na een test het rapport aanvraagt, krijgt het rapport altijd per mail via de site. Met een MailerLite-sleutel wordt de deelnemer ook aangemeld in de groep "Test jezelf", waarmee de mailreeks start.</p>
+		<p>Een sleutel maak je in MailerLite (Rexendaal-account) via <strong>Integraties → MailerLite API → Genereer nieuw token</strong>.</p>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'rx_zelftests' ); ?>
+			<table class="form-table" role="presentation">
+				<tr><th scope="row"><label for="rx_ml_api_key">API-sleutel</label></th>
+					<td><input type="password" id="rx_ml_api_key" name="rx_ml_api_key" value="<?php echo esc_attr( get_option( 'rx_ml_api_key', '' ) ); ?>" class="large-text" autocomplete="off">
+					<p class="description"><?php echo $key ? 'Er is een sleutel ingesteld.' : 'Nog geen sleutel ingesteld: deelnemers krijgen alleen hun rapport, zonder mailreeks.'; ?></p></td></tr>
+				<tr><th scope="row"><label for="rx_ml_group_id">Groep-id</label></th>
+					<td><input type="text" id="rx_ml_group_id" name="rx_ml_group_id" value="<?php echo esc_attr( get_option( 'rx_ml_group_id', '' ) ); ?>" class="regular-text" placeholder="206379673245976558">
+					<p class="description">Leeg laten voor de groep "Test jezelf".</p></td></tr>
+			</table>
+			<?php submit_button( 'Opslaan' ); ?>
+		</form>
+		<?php if ( $last ) : ?>
+			<h2>Laatste aanmelding</h2>
+			<p><?php echo esc_html( $last['time'] . ' · resultaat ' . ( $last['code'] >= 200 && $last['code'] < 300 ? 'gelukt' : 'mislukt (' . $last['code'] . ')' ) ); ?></p>
+		<?php endif; ?>
+	</div>
+	<?php
 }
 
 function rx_zt_mail_html( $naam, $title, $kern, $url ) {
@@ -221,8 +271,9 @@ function rx_zt_mail_html( $naam, $title, $kern, $url ) {
 /* ---------- Inhoud v5: pagina's voor de zelftests en de privacyverklaring ---------- */
 add_action( 'init', 'rx_install_content_v5', 33 );
 function rx_install_content_v5() {
-	if ( (int) get_option( 'rx_content_v' ) < 4 || (int) get_option( 'rx_content_v' ) >= 5 ) { return; }
-	if ( ! add_option( 'rx_v5_lock', time(), '', false ) ) { return; }
+	$want = 2; // ophogen bij een wijziging in inc/pages-zelftests.json
+	if ( (int) get_option( 'rx_content_v' ) < 4 || (int) get_option( 'rx_zt_pages_v' ) >= $want ) { return; }
+	if ( ! add_option( 'rx_zt_lock_' . $want, time(), '', false ) ) { return; }
 	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 	$author = $admins ? (int) $admins[0] : 0;
 	$file   = get_theme_file_path( 'inc/pages-zelftests.json' );
@@ -239,5 +290,6 @@ function rx_install_content_v5() {
 		}
 	}
 	update_option( 'rx_content_v', 5, false );
+	update_option( 'rx_zt_pages_v', $want, false );
 	do_action( 'litespeed_purge_all' );
 }
