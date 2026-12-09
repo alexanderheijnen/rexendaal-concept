@@ -129,7 +129,7 @@ document.getElementById('w-stage').addEventListener('click',e=>{
  if(t.dataset.talk){W.talk=t.dataset.talk;wRender();setTimeout(wResult,280);return;}
 });
 document.getElementById('w-restart').onclick=()=>{wInit();document.getElementById('w-result').classList.remove('show');wRender();document.getElementById('rx-test').scrollIntoView();};
-function wResult(){
+function wResult(mode){
  const ids=Object.keys(DET), raw={}, max={};
  ids.forEach(id=>{raw[id]=0;max[id]=0;});
  DIL.forEach((d,i)=>{const side=W.dil[i]??0, str=1;
@@ -187,10 +187,40 @@ function wResult(){
   const chip=n>=.55&&r<.5?'<span class="flag-chip chip-low">tekort</span>':ds.some(id=>overLow.includes(id))?'<span class="flag-chip chip-high">overschot</span>':n>=.55&&r>=.5?'<span class="flag-chip chip-ok">kracht</span>':'<span class="flag-chip" style="background:var(--paper-2)">neutraal</span>';
   return `<div class="crow"><b>${k.name}<small style="display:block;font-weight:500;color:var(--muted);font-size:.78rem">${ds.map(id=>DET[id].l).join(' + ')}</small></b><div class="tracks"><div class="track b"><i style="width:${Math.max(4,n*100)}%"></i></div><div class="track m"><i style="width:${Math.max(4,r*100)}%"></i></div></div>${chip}</div>`;}).join('');
  document.getElementById('w-stage').innerHTML=''; document.getElementById('w-progress').style.display='none';
- const res=document.getElementById('w-result'); res.classList.add('show'); res.scrollIntoView({behavior:'smooth'});
+ const res=document.getElementById('w-result'); res.classList.add('show'); res.classList.toggle('zt-shortmode',mode!=='full');
+ if(mode==='full'){wAnswers();return;}
+ const host=document.getElementById('w-optin');
+ if(host&&window.RXZT) RXZT.optin(host,'werkgeluk',{dil:W.dil,cards:W.cards,tr:W.tr,bank:W.bank,talk:W.talk},{label:'Werkgeluk-test',kern:'Pasvorm-score '+score+' van 100 · '+t});
+ res.scrollIntoView({behavior:'smooth'});
 }
-wRender();
+/* Volledig rapport: al je keuzes op een rij */
+function wAnswers(){
+ const el=document.getElementById('w-answers'); if(!el) return;
+ const dil=DIL.map((d,i)=>{const v=W.dil[i];return `<li>${wDilText(d,v)}</li>`;}).join('');
+ const cards=CARDQ.map(c=>`<p><b>${c.q.replace(/<[^>]+>/g,'')}</b><br>${(W.cards[c.id]||[]).map(id=>(c.src[id]||id)).join(' · ')||'<i>niets gekozen</i>'}</p>`).join('');
+ const tl={ja:'Ja, zeker',twijfel:'Ik twijfel',nee:'Nee'};
+ const trades=TRADES.map((t,i)=>`<li>${t.q.replace(/<[^>]+>/g,'')} <b>${tl[W.tr[i]]||'–'}</b></li>`).join('');
+ const bank=(BANK.find(b=>b[0]===W.bank)||[])[1]||'–', talk=(TALK.find(b=>b[0]===W.talk)||[])[1]||'–';
+ el.innerHTML=`<div class="card" style="margin-top:18px"><span class="eyebrow">Al je keuzes</span><h3>Ronde 1 · Dilemma's</h3><ol style="padding-left:20px">${dil}</ol><h3>Ronde 2 · Kaartjes</h3>${cards}<h3>Ronde 3 · De ruil</h3><ol style="padding-left:20px">${trades}</ol><p><b>Je saldo:</b> ${bank}<br><b>Besproken met je leidinggevende:</b> ${talk}</p></div>`;
+}
+function wDilText(d,v){
+ const opts=[d[0],d[2]];
+ if(v===null||v===undefined) return '<i>geen keuze</i>';
+ return opts.map((o,i)=>i===v?`<b>${o}</b>`:`<span style="color:var(--muted)">${o}</span>`).join(' <i>of</i> ');
+}
+const RT=document.getElementById('rx-test');
+if(RT.dataset.mode==='rapport'){
+ if(window.RXZT) RXZT.register('werkgeluk',{title:'Werkgeluk-test',renderFull:function(el,d){
+  el.appendChild(RT); const h=document.getElementById('rx-wt-holder'); if(h) h.remove();
+  wInit(); if(Array.isArray(d.dil)) W.dil=d.dil.slice(0,DIL.length).concat(Array(Math.max(0,DIL.length-d.dil.length)).fill(null));
+  if(d.cards&&typeof d.cards==='object') W.cards={mis:(d.cards.mis||[]).slice(0,3),gap:(d.cards.gap||[]).slice(0,3),over:(d.cards.over||[]).slice(0,2)};
+  if(Array.isArray(d.tr)) W.tr=d.tr.slice(0,TRADES.length); W.bank=d.bank||null; W.talk=d.talk||null;
+  wResult('full');
+ }});
+}else{
+ if(window.RXZT) RXZT.register('werkgeluk',{title:'Werkgeluk-test',optinText:'Met je behoefteprofiel per onderdeel, je ruilprofiel, het 7 Keys-profiel, wat je zelf kunt doen, een voorbereiding op het gesprek met je leidinggevende en al je keuzes op een rij.'});
+ wRender();
+}
 
 
-document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('#rx-test .lead-form');if(!f)return;e.preventDefault();var ok=f.querySelector('.ok');ok.textContent=f.dataset.msg;ok.classList.add('show');});
 })();

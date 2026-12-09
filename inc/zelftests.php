@@ -1,0 +1,243 @@
+<?php
+/**
+ * Zelftests: overzicht (/test-jezelf/), losse tests, rapportpagina en opt-in.
+ *
+ * Werking per test: korte uitslag op het scherm -> opt-in (naam, e-mail, toestemming) ->
+ * de site mailt een persoonlijke link naar het volledige rapport (/rapport/?t=&d=&n=) ->
+ * en meldt de deelnemer aan bij MailerLite (groep "Test jezelf"), als die koppeling is ingesteld.
+ * De antwoorden zitten in de link zelf; de site slaat geen testresultaten op.
+ *
+ * MailerLite instellen in wp-config.php (niet in de code):
+ *   define( 'RX_ML_API_KEY', '...' );     // API-sleutel van het Rexendaal-account
+ *   define( 'RX_ML_GROUP_ID', '...' );    // id van de groep "Test jezelf"
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function rx_zt_tests() {
+	return array(
+		'energiemeter' => array(
+			'title' => 'Energiemeter', 'page' => 'energiemeter', 'js' => 'zt-energiemeter.js', 'color' => '#c4553a',
+			'q' => 'Hoe gaat het nu?', 'meta' => array( '16 stellingen', '± 4 minuten' ),
+			'desc' => 'Wat kost je werk en je privéleven aan energie, en wat levert het je op? Ontdek of je reserves opbouwt of erop inteert.',
+			'icon' => '<rect x="6" y="18" width="46" height="28" rx="6" fill="none" stroke="#c4553a" stroke-width="4"/><rect x="52" y="26" width="6" height="12" rx="2" fill="#c4553a"/><rect x="12" y="24" width="14" height="16" rx="2" fill="#2e7d5b"/><rect x="28" y="24" width="10" height="16" rx="2" fill="#f2c2b5"/>',
+		),
+		'werkgeluk' => array(
+			'title' => 'Werkgeluk-test', 'page' => 'werkgeluk-test', 'js' => '', 'color' => '#0b4f5c',
+			'q' => 'Past je werk bij jou?', 'meta' => array( '3 korte rondes', '± 8 minuten' ),
+			'desc' => 'Wat heb jij nodig in je werk, waar schuurt het, en hoe staat de ruil tussen jou en je werk ervoor?',
+			'icon' => '<circle cx="24" cy="32" r="15" fill="none" stroke="#0b4f5c" stroke-width="4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#127a8a" stroke-width="4"/><path d="M32 19.3a15 15 0 0 1 0 25.4a15 15 0 0 1 0-25.4z" fill="#e8641b"/>',
+		),
+		'push-pull' => array(
+			'title' => 'Push & pull', 'page' => 'push-pull', 'js' => 'zt-push-pull.js', 'color' => '#2e7d5b',
+			'q' => 'Blijven of gaan?', 'meta' => array( '40 kaarten', '± 8 minuten' ),
+			'desc' => 'Een kaartentest met 40 factoren. Wat duwt je weg naar een andere baan, en wat trekt je terug?',
+			'icon' => '<path d="M30 32H8m0 0 8-8m-8 8 8 8" fill="none" stroke="#c4553a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 32h22m0 0-8-8m8 8-8 8" fill="none" stroke="#2e7d5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#0f2e35"/>',
+		),
+		'ikigai' => array(
+			'title' => 'Ikigai-generator', 'page' => 'ikigai', 'js' => 'zt-ikigai.js', 'color' => '#3a78b5',
+			'q' => 'Waar wil je naartoe?', 'meta' => array( '4 cirkels', '± 15 minuten' ),
+			'desc' => 'Breng in kaart wat je graag doet, waar je goed in bent, wat de wereld nodig heeft en waarvoor je betaald kunt worden.',
+			'icon' => '<circle cx="32" cy="22" r="13" fill="#d0607a" fill-opacity=".25" stroke="#d0607a" stroke-width="3"/><circle cx="22" cy="32" r="13" fill="#3a78b5" fill-opacity=".25" stroke="#3a78b5" stroke-width="3"/><circle cx="42" cy="32" r="13" fill="#2e8b62" fill-opacity=".25" stroke="#2e8b62" stroke-width="3"/><circle cx="32" cy="42" r="13" fill="#d08a2c" fill-opacity=".25" stroke="#d08a2c" stroke-width="3"/>',
+		),
+	);
+}
+
+function rx_zt_enqueue_core() {
+	wp_enqueue_style( 'rx-zt', get_theme_file_uri( 'assets/zelftests/zt.css' ), array(), RX_VERSION );
+	wp_enqueue_script( 'rx-zt-core', get_theme_file_uri( 'assets/zelftests/zt-core.js' ), array(), RX_VERSION, true );
+	wp_localize_script( 'rx-zt-core', 'RXZT_CFG', array( 'rest' => esc_url_raw( rest_url( 'rx/v1/rapport' ) ) ) );
+}
+function rx_zt_enqueue_test( $id ) {
+	$tests = rx_zt_tests();
+	if ( empty( $tests[ $id ] ) ) { return; }
+	rx_zt_enqueue_core();
+	if ( 'werkgeluk' === $id ) {
+		wp_enqueue_style( 'rx-test', get_theme_file_uri( 'assets/werkgeluk-test.css' ), array(), RX_VERSION );
+		wp_enqueue_script( 'rx-test', get_theme_file_uri( 'assets/werkgeluk-test.js' ), array( 'rx-zt-core' ), RX_VERSION, true );
+		return;
+	}
+	wp_enqueue_script( 'rx-zt-' . $id, get_theme_file_uri( 'assets/zelftests/' . $tests[ $id ]['js'] ), array( 'rx-zt-core' ), RX_VERSION, true );
+}
+
+/* Alles vooraf laden op de pagina's die het nodig hebben (zodat de scripts in de juiste volgorde komen) */
+add_action( 'wp_enqueue_scripts', function () {
+	if ( ! is_page() ) { return; }
+	$slug = get_post_field( 'post_name', get_queried_object_id() );
+	foreach ( rx_zt_tests() as $id => $t ) {
+		if ( $slug === $t['page'] ) { rx_zt_enqueue_test( $id ); }
+	}
+	if ( 'test-jezelf' === $slug ) { rx_zt_enqueue_core(); }
+	if ( 'rapport' === $slug ) {
+		$t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
+		rx_zt_enqueue_test( $t );
+		rx_zt_enqueue_core();
+	}
+}, 20 );
+
+/* [rx_zelftest test="energiemeter"] */
+add_shortcode( 'rx_zelftest', function ( $atts ) {
+	$atts  = shortcode_atts( array( 'test' => '' ), $atts );
+	$id    = sanitize_key( $atts['test'] );
+	$tests = rx_zt_tests();
+	if ( empty( $tests[ $id ] ) || 'werkgeluk' === $id ) { return ''; }
+	rx_zt_enqueue_test( $id );
+	return '<div class="rx-zt" data-zt="' . esc_attr( $id ) . '"><noscript><p>Zet JavaScript aan om deze test te doen.</p></noscript></div>';
+} );
+
+/* [rx_zt_rapport] */
+add_shortcode( 'rx_zt_rapport', function () {
+	$t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
+	$out = '<div class="rx-zt" data-zt-rapport><noscript><p>Zet JavaScript aan om je rapport te bekijken.</p></noscript></div>';
+	if ( 'werkgeluk' === $t ) {
+		$file = get_theme_file_path( 'inc/werkgeluk-test.html' );
+		$html = file_exists( $file ) ? file_get_contents( $file ) : '';
+		$html = str_replace( '<div id="rx-test" class="rx-test">', '<div id="rx-test" class="rx-test" data-mode="rapport">', $html );
+		$out .= '<div id="rx-wt-holder" hidden>' . $html . '</div>';
+	}
+	return $out;
+} );
+
+/* [rx_zt_overzicht] */
+add_shortcode( 'rx_zt_overzicht', function () {
+	$order = array( 'energiemeter', 'werkgeluk', 'push-pull', 'ikigai' );
+	$tests = rx_zt_tests();
+	$h     = '<div class="rx-zt"><div class="zt-overview">';
+	foreach ( $order as $i => $id ) {
+		$t  = $tests[ $id ];
+		$h .= '<a class="zt-test" style="--c:' . esc_attr( $t['color'] ) . '" href="' . esc_url( home_url( '/' . $t['page'] . '/' ) ) . '">'
+			. '<svg class="zt-icon" viewBox="0 0 64 64" aria-hidden="true">' . $t['icon'] . '</svg>'
+			. '<span class="zt-q2">' . esc_html( ( $i + 1 ) . ' · ' . $t['q'] ) . '</span>'
+			. '<h3>' . esc_html( $t['title'] ) . '</h3><p>' . esc_html( $t['desc'] ) . '</p>'
+			. '<span class="zt-meta"><span>' . implode( '</span><span>', array_map( 'esc_html', $t['meta'] ) ) . '</span><span>gratis</span></span>'
+			. '<span class="zt-go">Start de test →</span></a>';
+	}
+	$h .= '</div><div class="zt-notes">'
+		. '<div><b>Direct een korte uitslag</b>Na elke test zie je meteen je belangrijkste uitkomst.</div>'
+		. '<div><b>Volledig rapport per mail</b>Met al je antwoorden en de volledige analyse, ook als pdf te bewaren.</div>'
+		. '<div><b>Bespreek het</b>Wil je verder met je uitslag? Plan een gratis online kennismaking.</div>'
+		. '</div></div>';
+	return $h;
+} );
+
+/* Rapportpagina niet indexeren */
+add_action( 'wp_head', function () {
+	if ( is_page( 'rapport' ) ) { echo "<meta name=\"robots\" content=\"noindex, nofollow\">\n"; }
+}, 2 );
+
+/* ---------- Opt-in: rapport mailen en aanmelden bij MailerLite ---------- */
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'rx/v1', '/rapport', array(
+		'methods'             => 'POST',
+		'permission_callback' => '__return_true',
+		'callback'            => 'rx_zt_handle_optin',
+	) );
+} );
+
+function rx_zt_handle_optin( WP_REST_Request $req ) {
+	$tests = rx_zt_tests();
+	$test  = sanitize_key( (string) $req->get_param( 'test' ) );
+	$email = sanitize_email( (string) $req->get_param( 'email' ) );
+	$naam  = mb_substr( sanitize_text_field( (string) $req->get_param( 'naam' ) ), 0, 60 );
+	$d     = (string) $req->get_param( 'd' );
+	$kern  = mb_substr( sanitize_text_field( (string) $req->get_param( 'kern' ) ), 0, 200 );
+
+	// Bots: honeypot of te snel ingevuld -> doe alsof het gelukt is
+	if ( '' !== (string) $req->get_param( 'website' ) || (int) $req->get_param( 'ms' ) < 3000 ) {
+		return array( 'ok' => true );
+	}
+	if ( empty( $tests[ $test ] ) || ! is_email( $email ) || ! $req->get_param( 'ok' ) ) {
+		return new WP_REST_Response( array( 'ok' => false, 'message' => 'Controleer je e-mailadres en vink het vakje aan.' ), 400 );
+	}
+	if ( '' === $d || strlen( $d ) > 8000 || ! preg_match( '/^[A-Za-z0-9_-]+$/', $d ) ) {
+		return new WP_REST_Response( array( 'ok' => false, 'message' => 'Je antwoorden konden niet worden verwerkt. Doe de test opnieuw.' ), 400 );
+	}
+	// Eenvoudige limiet: maximaal 6 aanvragen per 10 minuten per IP-adres
+	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$key = 'rx_zt_' . md5( $ip );
+	$n   = (int) get_transient( $key );
+	if ( $n >= 6 ) {
+		return new WP_REST_Response( array( 'ok' => false, 'message' => 'Je hebt al een paar rapporten aangevraagd. Probeer het over een kwartier nog eens.' ), 429 );
+	}
+	set_transient( $key, $n + 1, 10 * MINUTE_IN_SECONDS );
+
+	$title = $tests[ $test ]['title'];
+	$url   = add_query_arg( array_filter( array( 't' => $test, 'd' => $d, 'n' => $naam ) ), home_url( '/rapport/' ) );
+
+	// 1. Rapportmail via de site (SMTP van rexendaal.nl)
+	$sent = wp_mail( $email, 'Je rapport: ' . $title, rx_zt_mail_html( $naam, $title, $kern, $url ), array( 'Content-Type: text/html; charset=UTF-8' ) );
+	if ( ! $sent ) {
+		return new WP_REST_Response( array( 'ok' => false, 'message' => 'Het versturen lukte niet. Probeer het later nog eens, of mail naar info@rexendaal.nl.' ), 500 );
+	}
+
+	// 2. Aanmelden bij MailerLite voor de mailreeks (alleen als de koppeling is ingesteld)
+	rx_zt_mailerlite( $email, $naam, $title, $kern, $url, $ip );
+
+	// 3. Seintje aan de coach
+	wp_mail( 'info@rexendaal.nl', 'Nieuwe test: ' . $title . ( $naam ? ' (' . $naam . ')' : '' ),
+		"Er is een rapport aangevraagd via de site.\n\nTest: $title\nNaam: $naam\nE-mail: $email\nUitslag: $kern\n\nRapport: $url\n" );
+
+	return array( 'ok' => true );
+}
+
+function rx_zt_mailerlite( $email, $naam, $title, $kern, $url, $ip ) {
+	if ( ! defined( 'RX_ML_API_KEY' ) || ! RX_ML_API_KEY ) { return; }
+	$body = array(
+		'email'       => $email,
+		'fields'      => array( 'name' => $naam, 'zt_test' => $title, 'zt_uitslag' => $kern, 'zt_rapport_url' => $url ),
+		'status'      => 'active',
+		'opted_in_at' => gmdate( 'Y-m-d H:i:s' ),
+		'optin_ip'    => $ip,
+	);
+	if ( defined( 'RX_ML_GROUP_ID' ) && RX_ML_GROUP_ID ) { $body['groups'] = array( (string) RX_ML_GROUP_ID ); }
+	$res = wp_remote_post( 'https://connect.mailerlite.com/api/subscribers', array(
+		'timeout' => 10,
+		'headers' => array( 'Authorization' => 'Bearer ' . RX_ML_API_KEY, 'Content-Type' => 'application/json', 'Accept' => 'application/json' ),
+		'body'    => wp_json_encode( $body ),
+	) );
+	if ( is_wp_error( $res ) || wp_remote_retrieve_response_code( $res ) >= 300 ) {
+		error_log( 'Rexendaal zelftest: aanmelden bij MailerLite mislukt: ' . ( is_wp_error( $res ) ? $res->get_error_message() : wp_remote_retrieve_body( $res ) ) );
+	}
+}
+
+function rx_zt_mail_html( $naam, $title, $kern, $url ) {
+	$hi  = $naam ? 'Hoi ' . esc_html( $naam ) . ',' : 'Hoi,';
+	$btn = 'display:inline-block;background:#e8641b;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:999px';
+	return '<!DOCTYPE html><html lang="nl"><body style="margin:0;background:#f6f8f8;font-family:Arial,Helvetica,sans-serif;color:#0f2e35">'
+		. '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f8f8;padding:24px 0"><tr><td align="center">'
+		. '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:32px">'
+		. '<tr><td style="font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#127a8a;padding-bottom:12px">Rexendaal · ' . esc_html( $title ) . '</td></tr>'
+		. '<tr><td style="font-size:16px;line-height:1.6">'
+		. '<p style="margin:0 0 14px">' . $hi . '</p>'
+		. '<p style="margin:0 0 14px">Bedankt voor het doen van de ' . esc_html( strtolower( $title ) ) . '. Je volledige rapport staat voor je klaar.' . ( $kern ? ' Je belangrijkste uitkomst: <b>' . esc_html( $kern ) . '</b>.' : '' ) . '</p>'
+		. '<p style="margin:22px 0"><a href="' . esc_url( $url ) . '" style="' . $btn . '">Bekijk je volledige rapport</a></p>'
+		. '<p style="margin:0 0 14px">In het rapport vind je de volledige analyse en al je antwoorden. Je kunt het ook opslaan als pdf. Bewaar deze mail: de link is je persoonlijke toegang tot je rapport. We slaan je antwoorden zelf niet op.</p>'
+		. '<p style="margin:0 0 14px">De komende weken stuur ik je een paar korte mails met uitleg en tips om met je uitslag verder te gaan. Afmelden kan altijd, met één klik onderaan elke mail.</p>'
+		. '<p style="margin:0">Hartelijke groet,<br>Alexander Heijnen<br>Rexendaal</p>'
+		. '</td></tr></table>'
+		. '<p style="font-size:12px;color:#566c72;margin:14px 0 0">Je ontvangt deze mail omdat je via rexendaal.nl je rapport hebt aangevraagd.</p>'
+		. '</td></tr></table></body></html>';
+}
+
+/* ---------- Inhoud v5: pagina's voor de zelftests en de privacyverklaring ---------- */
+add_action( 'init', 'rx_install_content_v5', 33 );
+function rx_install_content_v5() {
+	if ( (int) get_option( 'rx_content_v' ) < 4 || (int) get_option( 'rx_content_v' ) >= 5 ) { return; }
+	if ( ! add_option( 'rx_v5_lock', time(), '', false ) ) { return; }
+	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+	$author = $admins ? (int) $admins[0] : 0;
+	$file   = get_theme_file_path( 'inc/pages-zelftests.json' );
+	$pages  = file_exists( $file ) ? (array) json_decode( file_get_contents( $file ), true ) : array();
+	foreach ( $pages as $slug => $pg ) {
+		$existing = get_page_by_path( $slug );
+		$args     = array( 'post_title' => $pg['title'], 'post_content' => $pg['content'], 'post_excerpt' => $pg['excerpt'] );
+		if ( $existing ) {
+			if ( get_post_meta( $existing->ID, '_rx_managed', true ) ) { $args['ID'] = $existing->ID; wp_update_post( $args ); }
+		} else {
+			$args += array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_author' => $author );
+			$id = wp_insert_post( $args );
+			if ( $id && ! is_wp_error( $id ) ) { update_post_meta( $id, '_rx_managed', 1 ); }
+		}
+	}
+	update_option( 'rx_content_v', 5, false );
+	do_action( 'litespeed_purge_all' );
+}

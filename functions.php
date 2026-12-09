@@ -4,7 +4,9 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RX_VERSION', '6.1.0' );
+define( 'RX_VERSION', '7.0.0' );
+
+require_once get_theme_file_path( 'inc/zelftests.php' );
 
 function rx_fonts_url() {
 	return 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
@@ -14,10 +16,6 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'rx-fonts', rx_fonts_url(), array(), null );
 	wp_enqueue_style( 'rx-theme', get_theme_file_uri( 'assets/theme.css' ), array(), RX_VERSION );
 	wp_enqueue_script( 'rx-theme', get_theme_file_uri( 'assets/theme.js' ), array(), RX_VERSION, true );
-	if ( is_page( 'werkgeluk-test' ) ) {
-		wp_enqueue_style( 'rx-test', get_theme_file_uri( 'assets/werkgeluk-test.css' ), array(), RX_VERSION );
-		wp_enqueue_script( 'rx-test', get_theme_file_uri( 'assets/werkgeluk-test.js' ), array(), RX_VERSION, true );
-	}
 } );
 
 add_action( 'after_setup_theme', function () {
@@ -37,8 +35,7 @@ add_action( 'wp_head', function () {
 
 /* Werkgeluk-test: [rx_werkgeluktest] */
 add_shortcode( 'rx_werkgeluktest', function () {
-	wp_enqueue_style( 'rx-test', get_theme_file_uri( 'assets/werkgeluk-test.css' ), array(), RX_VERSION );
-	wp_enqueue_script( 'rx-test', get_theme_file_uri( 'assets/werkgeluk-test.js' ), array(), RX_VERSION, true );
+	rx_zt_enqueue_test( 'werkgeluk' );
 	$file = get_theme_file_path( 'inc/werkgeluk-test.html' );
 	return file_exists( $file ) ? file_get_contents( $file ) : '';
 } );
