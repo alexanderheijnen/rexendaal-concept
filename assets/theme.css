@@ -307,3 +307,7 @@ html{scroll-behavior:smooth}
 .rx-tb-line span:first-child{bottom:6px}.rx-tb-line span:last-child{top:6px}
 @media (max-width:860px){.rx-teamband{padding:64px 20px}.rx-teamband-in{grid-template-columns:1fr;gap:36px}}
 .rx-teamband p:empty{display:none}
+/* teamtest als herosectie op de homepage */
+.rx-teamband-hero{padding-top:96px;padding-bottom:150px;background:radial-gradient(1200px 600px at 85% -10%,#127a8a 0%,transparent 60%),linear-gradient(160deg,#083e48 0%,#0b4f5c 55%,#0d5d6b 100%)}
+.rx-teamband-hero h2{font-size:clamp(2.6rem,6vw,4.3rem);letter-spacing:-.035em}
+@media (max-width:860px){.rx-teamband-hero{padding-top:56px;padding-bottom:120px}}

@@ -139,9 +139,10 @@ add_filter( 'the_content', function ( $html ) {
 }, 20 );
 
 /* [rx_zt_teamband]: uitgelichte sectie voor de teamtest op de homepage */
-add_shortcode( 'rx_zt_teamband', function () {
+add_shortcode( 'rx_zt_teamband', function ( $atts = array() ) {
+	$hero = ! empty( $atts['hero'] );
 	$km = array( 'Richting', 'Duidelijkheid', 'Openheid', 'Eigenaarschap', 'Leren en verbeteren', 'De deal', 'De onderstroom' );
-	return '<section class="rx-teamband" aria-labelledby="rx-teamband-h"><div class="rx-teamband-in">'
+	return '<section class="rx-teamband' . ( $hero ? ' rx-teamband-hero' : '' ) . '" aria-labelledby="rx-teamband-h"><div class="rx-teamband-in">'
 		. '<div class="rx-tb-text">'
 		. '<p class="rx-eyebrow">Voor leidinggevenden · gratis quickscan · 6 minuten</p>'
 		. '<h2 id="rx-teamband-h">Haalt jouw team ' . rx_zt_teamjaar() . '?</h2>'
@@ -155,7 +156,9 @@ add_shortcode( 'rx_zt_teamband', function () {
 		. '<div class="rx-tb-line"><span>bovenstroom</span><span>onderstroom</span></div>'
 		. '<div class="rx-tb-layer down"><span class="rx-tb-lbl">Bij de koffieautomaat</span><div class="rx-tb-bubble dark">“Dit gaat nooit werken.”</div><div class="rx-tb-bubble dark alt">“Wie gaat dit eigenlijk doen?”</div></div>'
 		. '</div>'
-		. '</div></section>';
+		. '</div>'
+		. ( $hero ? '<svg class="rx-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C 240 10, 480 10, 720 45 S 1200 90, 1440 30 L1440 90 L0 90 Z" fill="#ffffff"/></svg>' : '' )
+		. '</section>';
 } );
 
 /* [rx_zt_overzicht] */
