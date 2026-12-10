@@ -138,6 +138,26 @@ add_filter( 'the_content', function ( $html ) {
 	return false === $pos ? $html . $banner : substr_replace( $html, $banner, $pos, 0 );
 }, 20 );
 
+/* [rx_zt_teamband]: uitgelichte sectie voor de teamtest op de homepage */
+add_shortcode( 'rx_zt_teamband', function () {
+	$km = array( 'Richting', 'Duidelijkheid', 'Openheid', 'Eigenaarschap', 'Leren en verbeteren', 'De deal', 'De onderstroom' );
+	return '<section class="rx-teamband" aria-labelledby="rx-teamband-h"><div class="rx-teamband-in">'
+		. '<div class="rx-tb-text">'
+		. '<p class="rx-eyebrow">Voor leidinggevenden · gratis quickscan · 6 minuten</p>'
+		. '<h2 id="rx-teamband-h">Haalt jouw team ' . rx_zt_teamjaar() . '?</h2>'
+		. '<p class="rx-tb-sub">Wat weet de koffieautomaat dat jij nog niet weet?</p>'
+		. '<p class="rx-tb-lead">In 21 vragen zie je hoe je team ervoor staat op de 7 kenmerken van een sterk team, waar de grootste groeikans ligt en waar jij misschien niet alles ziet. Geen stellingen met een voor de hand liggend antwoord, maar dilemma\'s, concrete momenten en situaties.</p>'
+		. '<ul class="rx-tb-km">' . implode( '', array_map( function ( $k ) { return '<li>' . esc_html( $k ) . '</li>'; }, $km ) ) . '</ul>'
+		. '<p class="rx-tb-btns"><a class="rx-tb-btn" href="' . esc_url( home_url( '/teamtest/' ) ) . '">Start de teamtest</a><a class="rx-tb-link" href="' . esc_url( home_url( '/test-jezelf/' ) ) . '">Of bekijk de tests voor medewerkers →</a></p>'
+		. '</div>'
+		. '<div class="rx-tb-visual" aria-hidden="true">'
+		. '<div class="rx-tb-layer up"><span class="rx-tb-lbl">In het overleg</span><div class="rx-tb-bubble">“Goed plan. Akkoord.”</div><div class="rx-tb-bubble alt">“Prima, doen we.”</div></div>'
+		. '<div class="rx-tb-line"><span>bovenstroom</span><span>onderstroom</span></div>'
+		. '<div class="rx-tb-layer down"><span class="rx-tb-lbl">Bij de koffieautomaat</span><div class="rx-tb-bubble dark">“Dit gaat nooit werken.”</div><div class="rx-tb-bubble dark alt">“Wie gaat dit eigenlijk doen?”</div></div>'
+		. '</div>'
+		. '</div></section>';
+} );
+
 /* [rx_zt_overzicht] */
 add_shortcode( 'rx_zt_overzicht', function () {
 	$order = array( 'energiemeter', 'werkgeluk', 'push-pull', 'ikigai' );
