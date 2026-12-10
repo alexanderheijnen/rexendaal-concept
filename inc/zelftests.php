@@ -124,6 +124,16 @@ add_action( 'wp_head', function () {
 	if ( is_page( 'rapport' ) ) { echo "<meta name=\"robots\" content=\"noindex, nofollow\">\n"; }
 }, 2 );
 
+/* ---------- Mailfouten vastleggen (zonder e-mailadressen) ---------- */
+add_action( 'wp_mail_failed', function ( $err ) {
+	if ( ! defined( 'RX_ZT_SENDING' ) ) { return; }
+	$msg = is_wp_error( $err ) ? $err->get_error_message() : 'onbekend';
+	$msg = preg_replace( '/[^\s<>@]+@[^\s<>@]+/', '[adres]', $msg );
+	update_option( 'rx_zt_mail_err', array( 'time' => current_time( 'mysql' ), 'msg' => mb_substr( $msg, 0, 400 ) ), false );
+	$up = wp_upload_dir();
+	if ( empty( $up['error'] ) ) { @file_put_contents( trailingslashit( $up['basedir'] ) . 'rx-zt-mail.log', current_time( 'mysql' ) . ' ' . $msg . "\n", FILE_APPEND ); }
+} );
+
 /* ---------- Opt-in: rapport mailen en aanmelden bij MailerLite ---------- */
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'rx/v1', '/rapport', array(
@@ -164,6 +174,7 @@ function rx_zt_handle_optin( WP_REST_Request $req ) {
 	$url   = add_query_arg( array_filter( array( 't' => $test, 'd' => $d, 'n' => $naam ) ), home_url( '/rapport/' ) );
 
 	// 1. Rapportmail via de site (SMTP van rexendaal.nl)
+	if ( ! defined( 'RX_ZT_SENDING' ) ) { define( 'RX_ZT_SENDING', 1 ); }
 	$sent = wp_mail( $email, 'Je rapport: ' . $title, rx_zt_mail_html( $naam, $title, $kern, $url ), array( 'Content-Type: text/html; charset=UTF-8' ) );
 	if ( ! $sent ) {
 		return new WP_REST_Response( array( 'ok' => false, 'message' => 'Het versturen lukte niet. Probeer het later nog eens, of mail naar info@rexendaal.nl.' ), 500 );
@@ -241,6 +252,10 @@ function rx_zt_settings_page() {
 			</table>
 			<?php submit_button( 'Opslaan' ); ?>
 		</form>
+		<?php $merr = get_option( 'rx_zt_mail_err' ); if ( $merr ) : ?>
+			<h2>Laatste mailfout</h2>
+			<p><?php echo esc_html( $merr['time'] . ' · ' . $merr['msg'] ); ?></p>
+		<?php endif; ?>
 		<?php if ( $last ) : ?>
 			<h2>Laatste aanmelding</h2>
 			<p><?php echo esc_html( $last['time'] . ' · resultaat ' . ( $last['code'] >= 200 && $last['code'] < 300 ? 'gelukt' : 'mislukt (' . $last['code'] . ')' ) ); ?></p>

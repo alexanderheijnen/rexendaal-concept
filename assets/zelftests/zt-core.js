@@ -35,7 +35,7 @@
           <label>Voornaam<input type="text" name="naam" autocomplete="given-name" maxlength="60"></label>
           <label>E-mailadres*<input type="email" name="email" autocomplete="email" required maxlength="120"></label>
           <div class="zt-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <label class="zt-consent"><input type="checkbox" name="ok" value="1" required> Stuur mij mijn rapport en vier korte mails met uitleg en tips over werkgeluk en loopbaan. Afmelden kan altijd, met één klik. Lees de <a href="/privacy/" target="_blank" rel="noopener">privacyverklaring</a>.</label>
+          <label class="zt-consent"><input type="checkbox" name="ok" value="1" required><span>Stuur mij mijn rapport en vier korte mails met uitleg en tips over werkgeluk en loopbaan. Afmelden kan altijd, met één klik. Lees de <a href="/privacy/" target="_blank" rel="noopener">privacyverklaring</a>.</span></label>
           <button type="submit" class="zt-btn zt-cta">Stuur mijn rapport</button>
           <div class="zt-msg" role="status"></div>
         </form>
