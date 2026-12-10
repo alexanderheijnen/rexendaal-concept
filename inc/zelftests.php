@@ -286,7 +286,7 @@ function rx_zt_mail_html( $naam, $title, $kern, $url ) {
 /* ---------- Inhoud v5: pagina's voor de zelftests en de privacyverklaring ---------- */
 add_action( 'init', 'rx_install_content_v5', 33 );
 function rx_install_content_v5() {
-	$want = 2; // ophogen bij een wijziging in inc/pages-zelftests.json
+	$want = 3; // ophogen bij een wijziging in inc/pages-zelftests.json
 	if ( (int) get_option( 'rx_content_v' ) < 4 || (int) get_option( 'rx_zt_pages_v' ) >= $want ) { return; }
 	if ( ! add_option( 'rx_zt_lock_' . $want, time(), '', false ) ) { return; }
 	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
