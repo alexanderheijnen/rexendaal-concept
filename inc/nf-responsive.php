@@ -44,7 +44,7 @@ window.NF={"nav": ".rx-header .wp-block-navigation", "items": ".wp-block-navigat
         [].forEach.call(hs, function (e) { hw.appendChild(e); });
         hb.insertBefore(hw, hb.firstChild);
         // lege regels (ook &nbsp;) die nu bovenaan de tekstkolom staan weghalen
-        while (ht.firstChild && ht.firstChild.nodeType === 3 && !ht.firstChild.textContent.replace(/[\s ]/g, '')) ht.removeChild(ht.firstChild);
+        while (ht.firstChild && ht.firstChild.nodeType === 3 && !ht.firstChild.textContent.replace(/[\s\u00a0]/g, '')) ht.removeChild(ht.firstChild);
         h.classList.add('nf-hero-split');
         if (c.hero.sec) heroFit(c.hero);
       }
