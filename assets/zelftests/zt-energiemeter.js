@@ -134,7 +134,15 @@
 
     const rows = DIMS.map((d, i) => ({ d, a1: a[i], b1: a[4 + i], a2: a[8 + i], b2: a[12 + i] }));
     rows.forEach(x => { x.net = (x.b1 + x.b2) - (x.a1 + x.a2); });
-    const worst = [...rows].sort((x, y) => x.net - y.net)[0];
+    const minNet = Math.min(...rows.map(x => x.net));
+    const worst = rows.filter(x => x.net === minNet);
+    const joinNl = arr => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' en ' + arr[arr.length - 1];
+    const sgn = n => (n > 0 ? '+' : '') + n;
+    const worstTxt = worst.length === rows.length
+      ? `Alle vier de dimensies hebben hetzelfde saldo (${sgn(minNet)}). Er springt er dus niet één uit; kijk vooral naar de losse scores in de tabel.`
+      : worst.length === 1
+        ? `Je zwakste dimensie is <b>${worst[0].d.toLowerCase()}</b> (saldo ${sgn(minNet)}). Daar levert een kleine verandering waarschijnlijk het meeste op.`
+        : `Je zwakste dimensies zijn <b>${joinNl(worst.map(x => x.d.toLowerCase()))}</b> (${worst.length === 2 ? 'allebei' : 'elk'} saldo ${sgn(minNet)}). Daar levert een kleine verandering waarschijnlijk het meeste op.`;
     const cc = v => v >= 4 ? 'zt-c-bad' : '', gc = v => v <= 2 ? 'zt-c-warn' : (v >= 4 ? 'zt-c-good' : '');
     const sg = n => `<b class="${n > 0 ? 'gain' : n < 0 ? 'cost' : ''}">${n > 0 ? '+' : ''}${n}</b>`;
     const bar = (l, v, c) => `<div class="zt-barrow"><span>${l}</span><div class="zt-bar"><i class="${c}" style="width:${v / 20 * 100}%"></i></div><b>${v}</b></div>`;
@@ -147,7 +155,7 @@
       <div class="zt-card"><h3>Per dimensie</h3><p class="zt-muted zt-small">Hoge kosten zijn rood gemarkeerd, lage baten geel.</p>
         <div class="zt-scroll"><table class="zt-table"><thead><tr><th>Dimensie</th><th>Werk kosten</th><th>Werk baten</th><th>Privé kosten</th><th>Privé baten</th><th>Saldo</th></tr></thead>
         <tbody>${rows.map(x => `<tr><td><b>${x.d}</b></td><td><span class="zt-cell ${cc(x.a1)}">${x.a1}</span></td><td><span class="zt-cell ${gc(x.b1)}">${x.b1}</span></td><td><span class="zt-cell ${cc(x.a2)}">${x.a2}</span></td><td><span class="zt-cell ${gc(x.b2)}">${x.b2}</span></td><td>${sg(x.net)}</td></tr>`).join('')}</tbody></table></div>
-        <p>Je zwakste dimensie is <b>${worst.d.toLowerCase()}</b> (saldo ${worst.net > 0 ? '+' : ''}${worst.net}). Daar levert een kleine verandering waarschijnlijk het meeste op.</p></div>
+        <p>${worstTxt}</p></div>
       <div class="zt-card"><h3>Al je antwoorden</h3><p class="zt-muted zt-small">Schaal: 1 = helemaal niet van toepassing, 5 = zeer sterk van toepassing. Periode: de afgelopen vier weken.</p>
         ${STEPS.map((s, si) => `<h4 class="zt-anshead">${s.key} · ${s.sub} <span class="zt-badge ${s.kind}">${s.kind === 'cost' ? 'Kosten' : 'Baten'}</span></h4>
           ${s.items.map((t, i) => `<div class="zt-arow"><div><div class="zt-dim">${DIMS[i]}</div>${t}</div><div class="zt-opts">${[1, 2, 3, 4, 5].map(n => `<span class="${n === a[si * 4 + i] ? 'on' : ''}">${n}</span>`).join('')}</div></div>`).join('')}

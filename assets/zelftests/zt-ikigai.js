@@ -141,7 +141,15 @@ const GAPQ = {
     const ik = items.filter(it => size(it) === 4);
     const pickFrom = k => { const p = items.filter(it => has(it, k)).sort((a, b) => size(b) - size(a)); return p[0] ? p[0].t.toLowerCase() : '…'; };
     const perC = k => items.filter(it => has(it, k)).length;
-    const weakest = [...KEYS].sort((a, b) => perC(a) - perC(b))[0];
+    const minC = Math.min(...KEYS.map(perC));
+    const weakest = KEYS.filter(k => perC(k) === minC);
+    const joinNl = arr => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' en ' + arr[arr.length - 1];
+    const pn = n => n + (n === 1 ? ' punt' : ' punten');
+    const weakTxt = weakest.length === KEYS.length
+      ? `Je vier cirkels zijn even groot (${pn(minC)}). Welke cirkel zou je nog kunnen aanvullen?`
+      : weakest.length === 1
+        ? `Je kleinste cirkel is <b>${C[weakest[0]].n.toLowerCase()}</b> (${pn(minC)}). Wat zou je hier nog aan kunnen toevoegen?`
+        : `Je kleinste cirkels zijn <b>${joinNl(weakest.map(k => C[k].n.toLowerCase()))}</b> (elk ${pn(minC)}). Wat zou je hier nog aan kunnen toevoegen?`;
     el.innerHTML = `
       <div class="zt-card">${venn(items)}<p class="zt-muted zt-small zt-center">Aantal punten per overlap (${items.length} punten in totaal). Een punt in drie of vier cirkels telt mee in elke overlap die erbij hoort.</p></div>
       <div class="zt-card zt-ikigai-box"><h3>In het hart: ${ik.length ? ik.length + ' ' + (ik.length === 1 ? 'punt' : 'punten') : 'nog leeg'}</h3><p class="zt-small">${REGIONS[0].d}</p>${ik.length ? chips(ik) : '<p>Je hebt nog geen punt dat in alle vier de cirkels past. Dat is heel gewoon: de meeste mensen vinden hun ikigai niet in één keer.</p>'}</div>
@@ -152,7 +160,7 @@ const GAPQ = {
       <div class="zt-card"><h3>Een voorstel voor je ikigai-zin</h3><p class="zt-muted zt-small">Gemaakt van je punten die in de meeste cirkels passen. Herschrijf hem tot hij echt als jou klinkt.</p>
         <p class="zt-statement">Ik zet mijn talent voor ${esc(pickFrom('good'))} in voor ${esc(pickFrom('need'))}, op een manier waar ik plezier in heb (${esc(pickFrom('love'))}) en waarmee ik mijn brood verdien (${esc(pickFrom('paid'))}).</p></div>
       <div class="zt-card"><h3>Om verder over na te denken</h3><ul>
-        <li>Je kleinste cirkel is <b>${C[weakest].n.toLowerCase()}</b> (${perC(weakest)} punten). Wat zou je hier nog aan kunnen toevoegen?</li>
+        <li>${weakTxt}</li>
         <li>Welk punt in het diagram verraste je het meest?</li>
         <li>Hoeveel van je werkweek besteed je nu aan dingen in je passie, missie, roeping en professie?</li>
         <li>Wat is één kleine stap die je de komende maand kunt zetten om dichter bij het hart te komen?</li></ul></div>

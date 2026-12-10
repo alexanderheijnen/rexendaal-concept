@@ -176,8 +176,11 @@ const CARDS = [
       pull: r.Q.filter(i => CARDS[i][0] === k).reduce((a, i) => a + r.weight[i], 0) }));
     const maxT = Math.max(...th.map(t => Math.max(t.push, t.pull)), 1);
     const ins = [];
-    const pt = [...th].sort((a, b) => (b.push - b.pull) - (a.push - a.pull))[0];
-    if (pt && pt.push > 0 && pt.push > pt.pull) ins.push([`Grootste drukpunt: ${pt.n.toLowerCase()}`, `In dit thema is de push het sterkst ten opzichte van de pull (push ${pt.push}, pull ${pt.pull}).`, [THEMES[pt.k].q]]);
+    const maxD = Math.max(...th.map(t => t.push - t.pull));
+    const pts = th.filter(t => t.push > 0 && t.push > t.pull && t.push - t.pull === maxD);
+    const joinNl = arr => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' en ' + arr[arr.length - 1];
+    if (pts.length === 1) ins.push([`Grootste drukpunt: ${pts[0].n.toLowerCase()}`, `In dit thema is de push het sterkst ten opzichte van de pull (push ${pts[0].push}, pull ${pts[0].pull}).`, [THEMES[pts[0].k].q]]);
+    else if (pts.length > 1) ins.push([`Grootste drukpunten: ${joinNl(pts.map(t => `‘${t.n.toLowerCase()}’`))}`, `In deze thema's is de push even sterk ten opzichte van de pull (${pts.map(t => `${t.n.toLowerCase()}: push ${t.push}, pull ${t.pull}`).join('; ')}).`, pts.map(t => THEMES[t.k].q)]);
     if (r.pullS > 0) {
       const intr = r.Q.filter(i => INTRINSIC.has(CARDS[i][0])).reduce((a, i) => a + r.weight[i], 0), pi = Math.round(intr / r.pullS * 100);
       if (pi < 40 && r.pushS > 0) ins.push(['Je blijft vooral om wat je zou opgeven', `Ongeveer ${100 - pi}% van je pull komt uit beloning, zekerheid, randvoorwaarden en je leven buiten het werk, en maar ${pi}% uit het werk zelf. Dat noemen we ook wel gouden handboeien: je blijft omdat vertrekken veel kost, niet omdat het werk je vasthoudt.`, ['Wat zou het werk zelf moeten bieden om je ook om de inhoud te laten blijven?', 'Welke van je pull-factoren zou je ook bij een andere werkgever kunnen krijgen?']]);
