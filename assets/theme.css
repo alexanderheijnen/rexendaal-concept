@@ -306,3 +306,4 @@ html{scroll-behavior:smooth}
 .rx-tb-line span{position:absolute;right:0;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#9fbfc4}
 .rx-tb-line span:first-child{bottom:6px}.rx-tb-line span:last-child{top:6px}
 @media (max-width:860px){.rx-teamband{padding:64px 20px}.rx-teamband-in{grid-template-columns:1fr;gap:36px}}
+.rx-teamband p:empty{display:none}
