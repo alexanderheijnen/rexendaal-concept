@@ -35,7 +35,7 @@
           <label>Voornaam<input type="text" name="naam" autocomplete="given-name" maxlength="60"></label>
           <label>E-mailadres*<input type="email" name="email" autocomplete="email" required maxlength="120"></label>
           <div class="zt-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <label class="zt-consent"><input type="checkbox" name="ok" value="1" required><span>Stuur mij mijn rapport en vier korte mails met uitleg en tips over werkgeluk en loopbaan. Afmelden kan altijd, met één klik. Lees de <a href="/privacy/" target="_blank" rel="noopener">privacyverklaring</a>.</span></label>
+          <label class="zt-consent"><input type="checkbox" name="ok" value="1" required><span>${esc(mod.consentText || 'Stuur mij mijn rapport en vier korte mails met uitleg en tips over werkgeluk en loopbaan.')} Afmelden kan altijd, met één klik. Lees de <a href="/privacy/" target="_blank" rel="noopener">privacyverklaring</a>.</span></label>
           <button type="submit" class="zt-btn zt-cta">Stuur mijn rapport</button>
           <div class="zt-msg" role="status"></div>
         </form>
@@ -94,6 +94,7 @@
       root.innerHTML = `<div class="zt-card"><h2>Rapport niet gevonden</h2><p>De link naar je rapport is niet compleet. Open de link opnieuw vanuit je e-mail, of doe de test opnieuw via <a href="/test-jezelf/">Test jezelf</a>.</p></div>`;
       return;
     }
+    const cta = mod.reportCta || ['Wil je hier samen naar kijken?', 'In een gratis online kennismaking van 30 minuten bespreken we je uitslag en kijken we welke stap het meeste oplevert. Vrijblijvend.', '/coaching/#contact'];
     root.classList.add('zt-' + test, 'zt-report');
     root.innerHTML = `
       <div class="zt-reporthead">
@@ -104,10 +105,16 @@
       </div>
       <div class="zt-full"></div>
       <div class="zt-card zt-band zt-noprint">
-        <h2>Wil je hier samen naar kijken?</h2>
-        <p>In een gratis online kennismaking van 30 minuten bespreken we je uitslag en kijken we welke stap het meeste oplevert. Vrijblijvend.</p>
-        <a class="zt-btn zt-cta" href="/coaching/#contact">Plan een gratis kennismaking</a>
+        <h2>${esc(cta[0])}</h2>
+        <p>${esc(cta[1])}</p>
+        <a class="zt-btn zt-cta" href="${esc(cta[2])}">Plan een gratis kennismaking</a>
       </div>
+      ${mod.noReferral ? '' : `<div class="zt-card zt-refer zt-noprint">
+        <span class="zt-eyebrow">Speciaal voor je leidinggevende</span>
+        <h3>Hoe staat jullie team ervoor?</h3>
+        <p>Er is ook een korte teamtest voor leidinggevenden: 21 vragen, ongeveer 6 minuten. Denk je dat je leidinggevende er iets aan heeft? Stuur de link gerust door. Je eigen uitslag blijft van jou.</p>
+        <div class="zt-row"><a class="zt-btn zt-ghost" href="mailto:?subject=${encodeURIComponent('Een korte teamtest')}&body=${encodeURIComponent('Ik kwam deze korte teamtest voor leidinggevenden tegen (21 vragen, 6 minuten). Misschien interessant voor ons team: ' + location.origin + '/teamtest/')}">Stuur de link door</a><a class="zt-link" href="/teamtest/">Bekijk de teamtest</a></div>
+      </div>`}
       <div class="zt-after zt-noprint"><a href="/test-jezelf/" class="zt-btn zt-ghost">Doe ook de andere tests</a></div>`;
     mod.renderFull(root.querySelector('.zt-full'), data, { naam });
   }

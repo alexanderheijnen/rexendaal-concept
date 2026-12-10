@@ -233,3 +233,83 @@
   .zt-anshead{break-after:avoid}
   .rx-zt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* ===== Teamtest voor leidinggevenden ===== */
+.zt-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.zt-tt-ends{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-weight:600;margin:4px 0 12px}
+.zt-tt-ends span:last-child{text-align:right}
+.zt-tt-slide{position:relative;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.zt-tt-slide::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:4px;margin-top:-2px;background:var(--zt-line);border-radius:4px}
+.zt-tt-slide button{position:relative;appearance:none;background:none;border:0;height:48px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zt-tt-slide button i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #b9c7cb;transition:all .15s}
+.zt-tt-slide button:nth-child(3) i{width:16px;height:16px}
+.zt-tt-slide button:hover i{border-color:var(--zt-petrol)}
+.zt-tt-slide button.on i{width:30px;height:30px;background:var(--zt-cta);border-color:var(--zt-cta);box-shadow:0 6px 14px -6px rgba(232,100,27,.9)}
+.zt-tt-opts{display:flex;flex-wrap:wrap;gap:8px}
+.zt-tt-opts button{appearance:none;border:2px solid var(--zt-line);background:#fff;border-radius:12px;padding:10px 14px;font-size:.95rem;font-weight:600;color:var(--zt-ink);cursor:pointer;text-align:left;line-height:1.3;transition:all .15s}
+.zt-tt-opts button:hover{border-color:var(--zt-petrol)}
+.zt-tt-opts button.on{background:var(--zt-petrol);border-color:var(--zt-petrol);color:#fff}
+.zt-tt-when button{flex:1 1 0;text-align:center;min-width:110px}
+.zt-tt-when button.zt-tt-dk{border-style:dashed;color:var(--zt-muted)}
+.zt-tt-when button.zt-tt-dk.on{color:#fff;border-style:solid}
+.zt-tt-sit{flex-direction:column}
+.zt-tt-sit button{width:100%;font-weight:500}
+.zt-tt-hero{background:linear-gradient(135deg,var(--zt-soft),#fff)}
+.zt-tt-sum{font-size:1.3rem;font-weight:700;color:var(--zt-petrol)!important;max-width:620px;margin:6px auto!important}
+.zt-tt-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.zt-tt-plus{border-top:5px solid var(--zt-gain)}.zt-tt-grow{border-top:5px solid var(--zt-cta)}
+.zt-tt-blind{background:#0f2e35;color:#e6f1f2;border:0}
+.zt-tt-blind h3{color:#fff}.zt-tt-blind .zt-eyebrow{color:var(--rx-mint,#9fd4db)}
+.zt-tt-prof{margin:8px 0}
+.zt-tt-bar{display:grid;grid-template-columns:170px 1fr 120px;gap:12px;align-items:center;margin:10px 0;font-size:.92rem}
+.zt-tt-bar em{font-style:normal;color:var(--zt-cta)}
+.zt-tt-bar b{font-size:.82rem}
+.zt-tt-bar .zt-bar i{background:var(--zt-petrol)}
+.zt-tt-hi .zt-bar i{background:var(--zt-gain)}.zt-tt-hi b{color:var(--zt-gain)}
+.zt-tt-mid .zt-bar i{background:var(--rx-teal,#127a8a)}.zt-tt-mid b{color:var(--rx-teal,#127a8a)}
+.zt-tt-lo .zt-bar i{background:var(--zt-cta)}.zt-tt-lo b{color:var(--zt-cta-d)}
+.zt-tt-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--zt-muted)}
+.zt-tt-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.zt-tt-legend .hi::before{background:var(--zt-gain)}.zt-tt-legend .mid::before{background:var(--rx-teal,#127a8a)}.zt-tt-legend .lo::before{background:var(--zt-cta)}
+.zt-tt-km{padding:14px 0;border-top:1px solid var(--zt-line)}
+.zt-tt-km:first-of-type{border-top:0}
+.zt-tt-km p{margin-bottom:.4em}
+.zt-tt-tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.zt-tt-hi .zt-tt-tag{background:var(--zt-gain-soft);color:var(--zt-gain)}
+.zt-tt-mid .zt-tt-tag{background:var(--zt-soft);color:var(--rx-teal,#127a8a)}
+.zt-tt-lo .zt-tt-tag{background:#fde9dc;color:var(--zt-cta-d)}
+.zt-tt-bl{border-left-color:var(--zt-cta);background:#fff4ec}
+.zt-tt-bl h4{color:var(--zt-cta-d)}
+.zt-tt-arow .zt-opts span{width:34px;font-size:.7rem}
+.zt-tt-alist{padding:10px 0;border-bottom:1px dashed var(--zt-line);font-size:.9rem}
+.zt-tt-alist p{margin:0 0 6px}
+.zt-tt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.zt-tt-chips span{font-size:.78rem;border:1.5px solid var(--zt-line);border-radius:99px;padding:3px 10px;color:var(--zt-muted)}
+.zt-tt-chips span.on{background:var(--zt-petrol);border-color:var(--zt-petrol);color:#fff}
+.zt-tt-ul{list-style:none;padding:0!important;margin:0!important}
+.zt-tt-ul li{padding:3px 0 3px 22px;position:relative;color:var(--zt-muted)}
+.zt-tt-ul li::before{content:"";position:absolute;left:2px;top:.55em;width:12px;height:12px;border-radius:50%;border:2px solid var(--zt-line)}
+.zt-tt-ul li.on{color:var(--zt-ink);font-weight:600}
+.zt-tt-ul li.on::before{background:var(--zt-petrol);border-color:var(--zt-petrol)}
+.zt-refer{border:2px dashed var(--rx-teal,#127a8a);background:var(--zt-soft)}
+/* overzicht: blok voor leidinggevenden */
+.zt-lead{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;background:#0f2e35;color:#e6f1f2!important;border-radius:22px;padding:28px 30px;margin:6px 0 26px;text-decoration:none!important;transition:transform .15s,box-shadow .15s}
+.zt-lead:hover{transform:translateY(-3px);box-shadow:0 16px 34px -20px rgba(15,46,53,.6)}
+.zt-lead .zt-icon{width:64px;height:64px}
+.zt-lead .zt-q2{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rx-mint,#9fd4db)}
+.zt-lead h3{color:#fff;font-size:1.5rem;margin:.15em 0 .1em}
+.zt-lead .zt-sub{font-style:italic;color:#bfd9dd;margin:0 0 .4em}
+.zt-lead p{color:#d4e6e9;margin:0;font-size:.95rem}
+.zt-lead .zt-go{background:var(--zt-cta);color:#fff;border-radius:99px;padding:12px 20px;font-weight:700;white-space:nowrap}
+.zt-subhead{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--zt-muted);margin:8px 0 12px}
+/* banner op teampagina's */
+.rx-tt-banner{margin:48px 0 0}
+.rx-tt-banner .zt-lead{margin:0}
+@media (max-width:700px){
+  .zt-grid3,.zt-tt-two{grid-template-columns:1fr}
+  .zt-tt-bar{grid-template-columns:1fr 90px;gap:4px 10px}
+  .zt-tt-bar span{grid-column:1/-1}
+  .zt-tt-ends{font-size:.9rem;gap:10px}
+  .zt-lead{grid-template-columns:1fr;gap:12px;padding:24px}
+  .zt-lead .zt-go{justify-self:start}
+}
+@media print{.zt-refer,.zt-tt-blind{break-inside:avoid}}

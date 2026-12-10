@@ -39,8 +39,28 @@ function rx_zt_tests() {
 			'desc' => 'Breng in kaart wat je graag doet, waar je goed in bent, wat de wereld nodig heeft en waarvoor je betaald kunt worden.',
 			'icon' => '<circle cx="32" cy="22" r="13" fill="#d0607a" fill-opacity=".25" stroke="#d0607a" stroke-width="3"/><circle cx="22" cy="32" r="13" fill="#3a78b5" fill-opacity=".25" stroke="#3a78b5" stroke-width="3"/><circle cx="42" cy="32" r="13" fill="#2e8b62" fill-opacity=".25" stroke="#2e8b62" stroke-width="3"/><circle cx="32" cy="42" r="13" fill="#d08a2c" fill-opacity=".25" stroke="#d08a2c" stroke-width="3"/>',
 		),
+		'teamtest' => array(
+			'title' => 'Teamtest', 'page' => 'teamtest', 'js' => 'zt-teamtest.js', 'color' => '#0f2e35',
+			'q' => 'Voor leidinggevenden', 'meta' => array( '21 vragen', '± 6 minuten' ),
+			'group' => '206455482711279430', // MailerLite-groep "Teamtest" (eigen mailreeks)
+			'desc' => 'Hoe staat jouw team ervoor op 7 kenmerken van een sterk team? En wat ziet de koffieautomaat dat jij misschien mist?',
+			'icon' => '<circle cx="20" cy="24" r="7" fill="#9fd4db"/><circle cx="44" cy="24" r="7" fill="#9fd4db"/><circle cx="32" cy="20" r="8" fill="#e8641b"/><path d="M8 46c1-7 6-11 12-11s11 4 12 11M32 46c1-7 6-11 12-11s11 4 12 11" fill="none" stroke="#9fd4db" stroke-width="4" stroke-linecap="round"/><path d="M19 44c1-8 7-13 13-13s12 5 13 13" fill="none" stroke="#e8641b" stroke-width="4" stroke-linecap="round"/>',
+		),
 	);
 }
+
+/* Het jaartal in "Haalt jouw team [jaar]?": vanaf oktober het volgende jaar */
+function rx_zt_teamjaar() {
+	$y = (int) current_time( 'Y' );
+	return (int) current_time( 'n' ) >= 10 ? $y + 1 : $y;
+}
+add_shortcode( 'rx_teamjaar', 'rx_zt_teamjaar' );
+add_filter( 'the_title', function ( $title ) { return false !== strpos( (string) $title, '%jaar%' ) ? str_replace( '%jaar%', (string) rx_zt_teamjaar(), $title ) : $title; } );
+add_filter( 'document_title_parts', function ( $parts ) {
+	if ( isset( $parts['title'] ) ) { $parts['title'] = str_replace( '%jaar%', (string) rx_zt_teamjaar(), $parts['title'] ); }
+	return $parts;
+} );
+add_filter( 'get_the_excerpt', function ( $ex ) { return str_replace( '%jaar%', (string) rx_zt_teamjaar(), (string) $ex ); } );
 
 function rx_zt_enqueue_core() {
 	wp_enqueue_style( 'rx-zt', get_theme_file_uri( 'assets/zelftests/zt.css' ), array(), RX_VERSION );
@@ -66,7 +86,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	foreach ( rx_zt_tests() as $id => $t ) {
 		if ( $slug === $t['page'] ) { rx_zt_enqueue_test( $id ); }
 	}
-	if ( 'test-jezelf' === $slug ) { rx_zt_enqueue_core(); }
+	if ( in_array( $slug, array( 'test-jezelf', 'teamcoaching', 'teamontwikkeling', 'leiderschap' ), true ) ) { rx_zt_enqueue_core(); }
 	if ( 'rapport' === $slug ) {
 		$t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
 		rx_zt_enqueue_test( $t );
@@ -97,6 +117,27 @@ add_shortcode( 'rx_zt_rapport', function () {
 	return $out;
 } );
 
+/* Brede kaart voor de teamtest (overzicht en teampagina's) */
+function rx_zt_lead_card( $head = '' ) {
+	$t = rx_zt_tests()['teamtest'];
+	return ( $head ? '<div class="zt-subhead">' . esc_html( $head ) . '</div>' : '' )
+		. '<a class="zt-lead" href="' . esc_url( home_url( '/teamtest/' ) ) . '">'
+		. '<svg class="zt-icon" viewBox="0 0 64 64" aria-hidden="true">' . $t['icon'] . '</svg>'
+		. '<div><span class="zt-q2">Teamtest · 21 vragen · ± 6 minuten · gratis</span>'
+		. '<h3>Haalt jouw team ' . rx_zt_teamjaar() . '?</h3>'
+		. '<p class="zt-sub">Wat weet de koffieautomaat dat jij nog niet weet?</p>'
+		. '<p>' . esc_html( $t['desc'] ) . '</p></div>'
+		. '<span class="zt-go">Start de teamtest →</span></a>';
+}
+
+/* Banner op de pagina's voor teams en leidinggevenden, vlak voor het contactblok */
+add_filter( 'the_content', function ( $html ) {
+	if ( ! is_page( array( 'teamcoaching', 'teamontwikkeling', 'leiderschap' ) ) || ! in_the_loop() ) { return $html; }
+	$banner = '<div class="rx-zt rx-tt-banner">' . rx_zt_lead_card() . '</div>';
+	$pos    = strpos( $html, '<div class="wp-block-group rx-cta-box' );
+	return false === $pos ? $html . $banner : substr_replace( $html, $banner, $pos, 0 );
+}, 20 );
+
 /* [rx_zt_overzicht] */
 add_shortcode( 'rx_zt_overzicht', function () {
 	$order = array( 'energiemeter', 'werkgeluk', 'push-pull', 'ikigai' );
@@ -111,7 +152,7 @@ add_shortcode( 'rx_zt_overzicht', function () {
 			. '<span class="zt-meta"><span>' . implode( '</span><span>', array_map( 'esc_html', $t['meta'] ) ) . '</span><span>gratis</span></span>'
 			. '<span class="zt-go">Start de test →</span></a>';
 	}
-	$h .= '</div><div class="zt-notes">'
+	$h .= '</div>' . rx_zt_lead_card( 'Speciaal voor leidinggevenden' ) . '<div class="zt-notes">'
 		. '<div><b>Direct een korte uitslag</b>Na elke test zie je meteen je belangrijkste uitkomst.</div>'
 		. '<div><b>Volledig rapport per mail</b>Met al je antwoorden en de volledige analyse, ook als pdf te bewaren.</div>'
 		. '<div><b>Bespreek het</b>Wil je verder met je uitslag? Plan een gratis online kennismaking.</div>'
@@ -181,7 +222,7 @@ function rx_zt_handle_optin( WP_REST_Request $req ) {
 	}
 
 	// 2. Aanmelden bij MailerLite voor de mailreeks (alleen als de koppeling is ingesteld)
-	rx_zt_mailerlite( $email, $naam, $title, $kern, $url, $ip );
+	rx_zt_mailerlite( $email, $naam, $title, $kern, $url, $ip, isset( $tests[ $test ]['group'] ) ? $tests[ $test ]['group'] : '' );
 
 	// 3. Seintje aan de coach
 	wp_mail( 'info@rexendaal.nl', 'Nieuwe test: ' . $title . ( $naam ? ' (' . $naam . ')' : '' ),
@@ -200,13 +241,13 @@ function rx_zt_ml_group() {
 	return $g ? $g : '206379673245976558'; // groep "Test jezelf" in het Rexendaal-account
 }
 
-function rx_zt_mailerlite( $email, $naam, $title, $kern, $url, $ip ) {
+function rx_zt_mailerlite( $email, $naam, $title, $kern, $url, $ip, $group = '' ) {
 	$key = rx_zt_ml_key();
 	if ( ! $key ) { return; }
 	$body = array(
 		'email'       => $email,
 		'fields'      => array( 'name' => $naam, 'zt_test' => $title, 'zt_uitslag' => $kern, 'zt_rapport_url' => $url ),
-		'groups'      => array( rx_zt_ml_group() ),
+		'groups'      => array( $group ? $group : rx_zt_ml_group() ),
 		'status'      => 'active',
 		'opted_in_at' => gmdate( 'Y-m-d H:i:s' ),
 		'optin_ip'    => $ip,
@@ -273,7 +314,7 @@ function rx_zt_mail_html( $naam, $title, $kern, $url ) {
 		. '<tr><td style="font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#127a8a;padding-bottom:12px">Rexendaal · ' . esc_html( $title ) . '</td></tr>'
 		. '<tr><td style="font-size:16px;line-height:1.6">'
 		. '<p style="margin:0 0 14px">' . $hi . '</p>'
-		. '<p style="margin:0 0 14px">Bedankt voor het doen van de ' . esc_html( strtolower( $title ) ) . '. Je volledige rapport staat voor je klaar.' . ( $kern ? ' Je belangrijkste uitkomst: <b>' . esc_html( $kern ) . '</b>.' : '' ) . '</p>'
+		. '<p style="margin:0 0 14px">Bedankt voor het doen van de ' . esc_html( strtolower( $title ) ) . '. ' . ( 'Teamtest' === $title ? 'Het volledige rapport over je team staat voor je klaar.' : 'Je volledige rapport staat voor je klaar.' ) . ( $kern ? ' ' . ( 'Teamtest' === $title ? 'In het kort' : 'Je belangrijkste uitkomst' ) . ': <b>' . esc_html( $kern ) . '</b>.' : '' ) . '</p>'
 		. '<p style="margin:22px 0"><a href="' . esc_url( $url ) . '" style="' . $btn . '">Bekijk je volledige rapport</a></p>'
 		. '<p style="margin:0 0 14px">In het rapport vind je de volledige analyse en al je antwoorden. Je kunt het ook opslaan als pdf. Bewaar deze mail: de link is je persoonlijke toegang tot je rapport. We slaan je antwoorden zelf niet op.</p>'
 		. '<p style="margin:0 0 14px">De komende weken stuur ik je een paar korte mails met uitleg en tips om met je uitslag verder te gaan. Afmelden kan altijd, met één klik onderaan elke mail.</p>'
@@ -286,7 +327,7 @@ function rx_zt_mail_html( $naam, $title, $kern, $url ) {
 /* ---------- Inhoud v5: pagina's voor de zelftests en de privacyverklaring ---------- */
 add_action( 'init', 'rx_install_content_v5', 33 );
 function rx_install_content_v5() {
-	$want = 3; // ophogen bij een wijziging in inc/pages-zelftests.json
+	$want = 4; // ophogen bij een wijziging in inc/pages-zelftests.json
 	if ( (int) get_option( 'rx_content_v' ) < 4 || (int) get_option( 'rx_zt_pages_v' ) >= $want ) { return; }
 	if ( ! add_option( 'rx_zt_lock_' . $want, time(), '', false ) ) { return; }
 	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
