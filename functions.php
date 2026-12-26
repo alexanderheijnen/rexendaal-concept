@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RX_VERSION', '7.3.0' );
+define( 'RX_VERSION', '7.3.1' );
 
 require_once get_theme_file_path( 'inc/zelftests.php' );
 require_once get_theme_file_path( 'inc/nf-responsive.php' );

@@ -68,12 +68,14 @@ function rx_pauze_teksten() {
 			'<option>Teamcoaching of teamontwikkeling</option>' => '<option>Teamontwikkeling</option>',
 			'Aanbod: coaching, teamcoaching en trainingen' => 'Aanbod: coaching, teamontwikkeling en trainingen',
 			'Coaching, teamcoaching en ' => 'Coaching, teamontwikkeling en ',
+			'Teamontwikkeling en teamdag op maat' => 'Teamontwikkeling en teamscan',
 		);
 	}
 	if ( rx_pauze_leiding() ) {
 		$t += array(
 			'Leiderschapscoaching (6 tot 8 sessies), de training Het goede gesprek (2 dagdelen), het leertraject Leiderschap in de praktijk, en coaching naast een teamtraject.' => 'Leiderschapscoaching (6 tot 8 sessies) en coaching naast een teamtraject.',
 			'Coaching en training voor leidinggevenden' => 'Coaching voor leidinggevenden',
+			'Leiderschapscoach en leiderschapstraining' => 'Leiderschapscoach voor leidinggevenden',
 			'<option>Coaching of training voor leidinggevenden</option>' => '<option>Coaching voor leidinggevenden</option>',
 			': leiderschapscoaching en training"' => ': leiderschapscoaching"',
 		);
