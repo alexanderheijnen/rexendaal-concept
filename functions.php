@@ -4,12 +4,13 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RX_VERSION', '7.3.9' );
+define( 'RX_VERSION', '7.4.0' );
 
 require_once get_theme_file_path( 'inc/zelftests.php' );
 require_once get_theme_file_path( 'inc/nf-responsive.php' );
 require_once get_theme_file_path( 'inc/aanbod-pauze.php' );
 require_once get_theme_file_path( 'inc/voornemens.php' );
+require_once get_theme_file_path( 'inc/voornemens-mails.php' );
 
 function rx_fonts_url() {
 	return 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';

@@ -5,6 +5,7 @@
  * Eigen, sobere pagina (zonder menu). De test zelf draait in de browser; de antwoorden komen niet op de server.
  * Wel bewaard: voornemen, startdatum, afgevinkte dagen, voornaam (optioneel) en, alleen na aanvinken, het verlangen.
  * Twee links per kaart: #k-<code> om af te vinken (prive) en #v-<code> om te bekijken (vrienden).
+ * Vrijwillige mails bij de kaart: inc/voornemens-mails.php.
  * De codes staan na het #-teken en komen dus niet in serverlogs. Kaarten verdwijnen 120 dagen na de start.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -150,7 +151,7 @@ function rx_vn_maak( WP_REST_Request $q ) {
 }
 function rx_vn_mijn( WP_REST_Request $q ) {
 	$r = rx_vn_bij_k( $q );
-	return $r ? array_merge( rx_vn_uit( $r ), array( 'v' => $r->v_code ) ) : rx_vn_fout( 'Deze kaart bestaat niet meer.', 404 );
+	return $r ? array_merge( rx_vn_uit( $r ), array( 'v' => $r->v_code, 'mail' => ! empty( $r->email ) ) ) : rx_vn_fout( 'Deze kaart bestaat niet meer.', 404 );
 }
 function rx_vn_bewaar( WP_REST_Request $q ) {
 	global $wpdb;
@@ -180,7 +181,7 @@ add_action( 'template_redirect', function () {
 	$url  = home_url( '/voornemens/' );
 	$ver  = '?ver=' . RX_VERSION;
 	$tit  = 'Wat wil je echt in ' . $jaar . '?';
-	$cfg  = array( 'rest' => esc_url_raw( rest_url( 'rx/v1/voornemen/' ) ), 'url' => $url, 'jaar' => $jaar, 'privacy' => home_url( '/privacy/' ), 'contact' => home_url( '/#contact' ) );
+	$cfg  = array( 'rest' => esc_url_raw( rest_url( 'rx/v1/voornemen/' ) ), 'url' => $url, 'jaar' => $jaar, 'privacy' => home_url( '/privacy/' ), 'mail' => rx_vm_aan(), 'contact' => home_url( '/#contact' ) );
 	?><!DOCTYPE html>
 <html lang="nl">
 <head>

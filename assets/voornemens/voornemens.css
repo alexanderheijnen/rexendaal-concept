@@ -57,3 +57,6 @@ h2:focus-visible{outline:none}
 .v-vriend .thuis{display:none}
 .v-vriend .thuis+main{padding-top:clamp(28px,6vw,72px)}
 .v-start .thuis a{color:#fff}.v-start .thuis circle+circle{stroke:#5fb3bf}
+
+.mailform{display:grid;gap:10px;justify-items:start}
+input[type=email]{width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--inkt);border-radius:12px;background:#fff;color:var(--inkt);font:inherit}
