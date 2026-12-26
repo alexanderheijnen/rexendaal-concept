@@ -82,7 +82,11 @@ add_action( 'rest_api_init', function () {
 	}
 } );
 
-function rx_vn_code( $n ) { return rtrim( strtr( base64_encode( random_bytes( $n ) ), '+/', '-_' ), '=' ); }
+/* Eindigt nooit op - of _, want apps laten zo'n laatste teken soms buiten de link */
+function rx_vn_code( $n ) {
+	do { $c = rtrim( strtr( base64_encode( random_bytes( $n ) ), '+/', '-_' ), '=' ); } while ( ! ctype_alnum( substr( $c, -1 ) ) );
+	return $c;
+}
 function rx_vn_fout( $msg, $code = 400 ) { return new WP_REST_Response( array( 'ok' => false, 'message' => $msg ), $code ); }
 
 /* Controleert de velden die zijn meegestuurd. Geeft een array of een foutmelding (string). */
