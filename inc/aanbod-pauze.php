@@ -11,7 +11,6 @@ function rx_pauze_lijst() {
 	return array(
 		'NLP-coaching',
 		'Teamdag Van samenwerken naar samenspel',
-		'Teamcoachingtraject',
 		'Workshop Psychologische veiligheid',
 		'Agile- en Scrum-teamcoaching',
 		'Begeleiding lean-verbeterteams',
@@ -26,7 +25,8 @@ function rx_pauze_lijst() {
 /* Zijn al deze diensten gepauzeerd? */
 function rx_pauze( ...$namen ) { return ! array_diff( $namen, rx_pauze_lijst() ); }
 function rx_pauze_nlp() { return rx_pauze( 'NLP-coaching', 'Training Effectief communiceren met NLP' ); }
-function rx_pauze_team() { return rx_pauze( 'Teamdag Van samenwerken naar samenspel', 'Teamcoachingtraject' ); }
+function rx_pauze_team() { return rx_pauze( 'Teamcoachingtraject' ); }
+function rx_pauze_teamdag() { return rx_pauze( 'Teamdag Van samenwerken naar samenspel' ); }
 function rx_pauze_leiding() { return rx_pauze( 'Training Het goede gesprek', 'Leertraject Leiderschap in de praktijk' ); }
 function rx_pauze_verbeter() { return rx_pauze( 'Agile- en Scrum-teamcoaching', 'Begeleiding lean-verbeterteams' ); }
 function rx_pauze_creatief() { return rx_pauze( 'Workshop Creatief problemen oplossen', 'Workshop Lean: verspilling eruit, werkplezier erin' ); }
@@ -41,6 +41,7 @@ add_action( 'template_redirect', function () {
 function rx_pauze_vragen() {
 	$v = array();
 	if ( rx_pauze_team() ) { $v[] = 'Is teamontwikkeling iets anders dan teamcoaching?'; }
+	if ( rx_pauze_verbeter() ) { $v[] = 'Werkt teamcoaching ook voor Scrum- of SAFe-teams?'; }
 	if ( rx_pauze_leiding() ) { $v[] = 'Kan de training voor een groep leidinggevenden?'; }
 	if ( rx_pauze( 'Workshop Psychologische veiligheid' ) ) { $v[] = 'Kunnen workshops worden gecombineerd?'; }
 	return $v;
@@ -68,6 +69,12 @@ function rx_pauze_teksten() {
 			'<option>Teamcoaching of teamontwikkeling</option>' => '<option>Teamontwikkeling</option>',
 			'Aanbod: coaching, teamcoaching en trainingen' => 'Aanbod: coaching, teamontwikkeling en trainingen',
 			'Coaching, teamcoaching en ' => 'Coaching, teamontwikkeling en ',
+		);
+	}
+	if ( rx_pauze_teamdag() ) {
+		$t += array( // += : bestaande sleutels uit het blok hierboven gaan voor
+			'Daarna kiezen we de interventie die past: een teamdag, een traject, een workshop of begeleiding van verbeterteams.' => 'Daarna kiezen we de stap die past: een teamcoachingtraject, een workshop of coaching van de leidinggevende.',
+			' Een losse teamdag kan ook.' => '',
 			'Teamontwikkeling en teamdag op maat' => 'Teamontwikkeling en teamscan',
 		);
 	}
@@ -86,8 +93,8 @@ function rx_pauze_teksten() {
 /* Zoekmachinebeschrijvingen van pagina's waarvan het aanbod is veranderd */
 function rx_pauze_meta( $slug ) {
 	$m = array(
-		'aanbod'               => 'Het aanbod van Rexendaal: individuele coaching, counselling, een teamscan, leiderschapscoaching en trainingen in company.',
-		'teamontwikkeling'     => 'Teamontwikkeling die begint met inzicht: met de teamscan zie je waar je team sterk is en waar de winst zit.',
+		'aanbod'               => 'Het aanbod van Rexendaal: individuele coaching, counselling, ' . ( rx_pauze_team() ? 'een teamscan' : 'teamscan en teamcoaching' ) . ', leiderschapscoaching en trainingen in company.',
+		'teamontwikkeling'     => 'Teamontwikkeling die begint met inzicht: met de teamscan zie je waar je team sterk is en waar de winst zit.' . ( rx_pauze_team() ? '' : ' Daarna volgt teamcoaching die past.' ),
 		'leiderschap'          => 'Leiderschapscoaching voor team- en afdelingsleiders die het beste uit hun mensen willen halen, en uit zichzelf.',
 		'trainingen-workshops' => 'Training Persoonlijke effectiviteit en de workshop Werkgeluk als prestatieversneller, in company en afgestemd op jullie praktijk.',
 		'work-life-balance'    => 'Coaching voor een gezonde work-life balance: grip op werkdruk, met praktische mindfulness-oefeningen. Op locatie of online.',

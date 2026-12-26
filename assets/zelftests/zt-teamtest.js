@@ -285,9 +285,10 @@
     const cut = c.score[asc[Math.min(1, asc.length - 1)]];
     const kansen = asc.filter(k => c.score[k] <= cut && c.score[k] < 75);
     const blindKeys = KEYS.filter(k => c.blind[k]);
-    // Zolang de teamtrajecten gepauzeerd zijn (inc/aanbod-pauze.php), alleen verwijzen naar wat nu wordt aangeboden
-    const SCAN = ['Teamscan werkgeluk en teameffectiviteit', '/teamontwikkeling/'];
-    const stapVan = k => +(window.RXZT_CFG || {}).teamPauze ? (k === 'E' ? ['Leiderschapscoaching', '/leiderschap/'] : SCAN) : KM[k].stap;
+    // inc/aanbod-pauze.php: 0 = alles beschikbaar, 1 = teamcoaching gepauzeerd, 2 = alleen teamdag en workshops gepauzeerd
+    const PZ = +(window.RXZT_CFG || {}).teamPauze || 0;
+    const SCAN = ['Teamscan werkgeluk en teameffectiviteit', '/teamontwikkeling/'], TRAJECT = ['Teamcoachingtraject', '/teamcoaching/'];
+    const stapVan = k => !PZ ? KM[k].stap : k === 'K' ? SCAN : k === 'E' ? (PZ === 1 ? ['Leiderschapscoaching', '/leiderschap/'] : KM.E.stap) : PZ === 1 ? SCAN : TRAJECT;
     const stappen = [];
     kansen.concat(blindKeys.length ? ['K'] : []).forEach(k => { const st = stapVan(k); if (!stappen.some(s => s[0] === st[0])) stappen.push(st); });
 

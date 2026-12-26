@@ -65,7 +65,7 @@ add_filter( 'get_the_excerpt', function ( $ex ) { return str_replace( '%jaar%', 
 function rx_zt_enqueue_core() {
 	wp_enqueue_style( 'rx-zt', get_theme_file_uri( 'assets/zelftests/zt.css' ), array(), RX_VERSION );
 	wp_enqueue_script( 'rx-zt-core', get_theme_file_uri( 'assets/zelftests/zt-core.js' ), array(), RX_VERSION, true );
-	wp_localize_script( 'rx-zt-core', 'RXZT_CFG', array( 'rest' => esc_url_raw( rest_url( 'rx/v1/rapport' ) ), 'teamPauze' => rx_pauze_team() ? 1 : 0 ) );
+	wp_localize_script( 'rx-zt-core', 'RXZT_CFG', array( 'rest' => esc_url_raw( rest_url( 'rx/v1/rapport' ) ), 'teamPauze' => rx_pauze_team() ? 1 : ( rx_pauze_teamdag() ? 2 : 0 ) ) );
 }
 function rx_zt_enqueue_test( $id ) {
 	$tests = rx_zt_tests();
