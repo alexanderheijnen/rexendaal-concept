@@ -49,3 +49,11 @@ body.v-start{background:var(--petrol);color:#fff}
 .keuze2{display:flex;flex-wrap:wrap;gap:10px 24px;border:0;padding:0;margin:0}.keuze2 legend{padding:0;margin-bottom:6px}.keuze2 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.keuze2 input{width:22px;height:22px;accent-color:var(--petrol);margin:0}
 .valkuil{position:absolute;left:-9999px}
 h2:focus-visible{outline:none}
+
+/* klein logo linksboven, niet op de pagina die vrienden zien */
+.thuis{max-width:1040px;margin:auto;padding:14px 20px 0}
+.thuis a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--petrol);font-size:16px;font-weight:700;text-decoration:none}
+.thuis+main{padding-top:clamp(18px,4vw,44px)}
+.v-vriend .thuis{display:none}
+.v-vriend .thuis+main{padding-top:clamp(28px,6vw,72px)}
+.v-start .thuis a{color:#fff}.v-start .thuis circle+circle{stroke:#5fb3bf}

@@ -206,6 +206,8 @@ add_action( 'template_redirect', function () {
 <link rel="stylesheet" href="<?php echo esc_url( get_theme_file_uri( 'assets/voornemens/voornemens.css' ) . $ver ); ?>">
 </head>
 <body class="v-start">
+<script>if(location.hash.indexOf('#v-')===0)document.body.className='v-vriend';</script>
+<header class="thuis"><a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Naar de homepage van Rexendaal"><svg viewBox="0 0 48 36" width="32" height="24" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="3.2"/><circle cx="30" cy="18" r="13" fill="none" stroke="#127a8a" stroke-width="3.2"/><path d="M24 6.47A13 13 0 0 1 24 29.53A13 13 0 0 1 24 6.47Z" fill="#e8641b"/></svg>Rexendaal</a></header>
 <main id="app"><noscript><p>Zet JavaScript aan om deze test te doen.</p></noscript></main>
 <footer>Een idee van <a class="merk" href="<?php echo esc_url( home_url( '/' ) ); ?>">Rexendaal</a><br>KvK 76092771 · <a href="mailto:info@rexendaal.nl">info@rexendaal.nl</a> · <a href="<?php echo esc_url( home_url( '/privacy/' ) ); ?>">Privacy</a></footer>
 <script>window.RXVN=<?php echo wp_json_encode( $cfg ); ?>;</script>
