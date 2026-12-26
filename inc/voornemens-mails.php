@@ -136,6 +136,15 @@ function rx_vm_stuur( $r, $nr ) {
 	global $wpdb;
 	list( $kop, $html ) = rx_vm_html( $r, $nr );
 	if ( ! defined( 'RX_ZT_SENDING' ) ) { define( 'RX_ZT_SENDING', 1 ); } // mailfouten zonder adres vastleggen
+	// SureMail zet anders overal 'Rexendaal' als naam. Alleen tijdens deze mail mag onze eigen naam erin (niets wordt opgeslagen).
+	$cm = 'SureMails\\Inc\\ConnectionManager';
+	$cm = class_exists( $cm ) && method_exists( $cm, 'set_connections' ) && method_exists( $cm, 'instance' ) ? $cm::instance() : null;
+	$cn = $cm ? $cm->get_connections() : null;
+	if ( ! empty( $cn['connections'] ) ) {
+		$tijdelijk = $cn;
+		foreach ( $tijdelijk['connections'] as $i => $c ) { $tijdelijk['connections'][ $i ]['force_from_name'] = false; }
+		$cm->set_connections( $tijdelijk );
+	}
 	$ok = wp_mail( $r->email, $kop, $html, array(
 		'Content-Type: text/html; charset=UTF-8',
 		'From: Alexander Heijnen <info@rexendaal.nl>',
@@ -143,6 +152,7 @@ function rx_vm_stuur( $r, $nr ) {
 		'List-Unsubscribe: <' . rest_url( 'rx/v1/voornemen/mailuit' ) . '?u=' . $r->u_code . '>',
 		'List-Unsubscribe-Post: List-Unsubscribe=One-Click',
 	) );
+	if ( ! empty( $cn['connections'] ) ) { $cm->set_connections( $cn ); }
 	// SureMail bewaart een kopie met adres en prive-link; die halen we direct weg
 	$log = $wpdb->prefix . 'suremails_email_log';
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $log ) ) ) === $log ) {
