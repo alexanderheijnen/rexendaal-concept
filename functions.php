@@ -4,10 +4,11 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RX_VERSION', '7.2.0' );
+define( 'RX_VERSION', '7.3.0' );
 
 require_once get_theme_file_path( 'inc/zelftests.php' );
 require_once get_theme_file_path( 'inc/nf-responsive.php' );
+require_once get_theme_file_path( 'inc/aanbod-pauze.php' );
 require_once get_theme_file_path( 'inc/voornemens.php' );
 
 function rx_fonts_url() {
@@ -297,6 +298,11 @@ function rx_faq_schema() {
 	if ( null === $faq ) {
 		$file = get_theme_file_path( 'inc/faq-schema.json' );
 		$faq  = file_exists( $file ) ? (array) json_decode( file_get_contents( $file ), true ) : array();
+		foreach ( $faq as $s => $f ) {
+			if ( empty( $f['mainEntity'] ) ) { continue; }
+			$faq[ $s ]['mainEntity'] = array_values( array_filter( $f['mainEntity'], function ( $q ) { return ! in_array( $q['name'], rx_pauze_vragen(), true ); } ) );
+			foreach ( $faq[ $s ]['mainEntity'] as $i => $q ) { $faq[ $s ]['mainEntity'][ $i ]['acceptedAnswer']['text'] = strtr( $q['acceptedAnswer']['text'], rx_pauze_teksten() ); }
+		}
 	}
 	return $faq;
 }

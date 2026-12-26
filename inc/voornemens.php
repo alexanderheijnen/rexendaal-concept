@@ -9,7 +9,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RX_VN_LIVE', false ); // true = ook zichtbaar op rexendaal.nl; nu alleen op de testsite (ont.)
+define( 'RX_VN_LIVE', true ); // false = alleen zichtbaar op een testsite (ont.)
 define( 'RX_VN_DAGEN', 40 );
 define( 'RX_VN_BEWAAR', 120 );
 

@@ -285,9 +285,11 @@
     const cut = c.score[asc[Math.min(1, asc.length - 1)]];
     const kansen = asc.filter(k => c.score[k] <= cut && c.score[k] < 75);
     const blindKeys = KEYS.filter(k => c.blind[k]);
+    // Zolang de teamtrajecten gepauzeerd zijn (inc/aanbod-pauze.php), alleen verwijzen naar wat nu wordt aangeboden
+    const SCAN = ['Teamscan werkgeluk en teameffectiviteit', '/teamontwikkeling/'];
+    const stapVan = k => +(window.RXZT_CFG || {}).teamPauze ? (k === 'E' ? ['Leiderschapscoaching', '/leiderschap/'] : SCAN) : KM[k].stap;
     const stappen = [];
-    kansen.forEach(k => { if (!stappen.some(s => s[0] === KM[k].stap[0])) stappen.push(KM[k].stap); });
-    if (blindKeys.length && !stappen.some(s => s[0] === KM.K.stap[0])) stappen.push(KM.K.stap);
+    kansen.concat(blindKeys.length ? ['K'] : []).forEach(k => { const st = stapVan(k); if (!stappen.some(s => s[0] === st[0])) stappen.push(st); });
 
     const ansDil = DIL.map((d, i) => `<div class="zt-arow zt-tt-arow"><div><div class="zt-dim">Vraag ${i + 1} · dilemma</div>${esc(d.a)} <span class="zt-muted">↔</span> ${esc(d.b)}</div>
       <div class="zt-opts">${[1, 2, 3, 4, 5].map(v => `<span class="${v === a[i] ? 'on' : ''}">${['◀◀', '◀', '•', '▶', '▶▶'][v - 1]}</span>`).join('')}</div></div>`).join('');
@@ -320,7 +322,7 @@
         : `<p>Je antwoorden laten geen signalen zien dat je iets mist. Toch kijkt een leidinggevende altijd vanaf een andere plek dan het team. Wil je het zeker weten? Laat je team dezelfde vragen beantwoorden en vergelijk.</p>`}
       </div>
       <div class="zt-card"><h3>Een passende volgende stap</h3>
-        <ul>${stappen.map(s => `<li><a href="${s[1]}">${esc(s[0])}</a></li>`).join('')}${stappen.length ? '' : '<li><a href="/teamcoaching/">Teamscan werkgeluk en teameffectiviteit</a>: houd zicht op hoe je team ervoor staat.</li>'}</ul>
+        <ul>${stappen.map(s => `<li><a href="${s[1]}">${esc(s[0])}</a></li>`).join('')}${stappen.length ? '' : '<li><a href="/teamontwikkeling/">Teamscan werkgeluk en teameffectiviteit</a>: houd zicht op hoe je team ervoor staat.</li>'}</ul>
         <p class="zt-muted zt-small">In een gratis kennismaking kijken we samen welke stap bij jouw team past.</p>
       </div>
       <div class="zt-card"><h3>Al je antwoorden</h3>
