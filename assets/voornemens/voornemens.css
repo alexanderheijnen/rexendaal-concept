@@ -60,3 +60,9 @@ h2:focus-visible{outline:none}
 
 .mailform{display:grid;gap:10px;justify-items:start}
 input[type=email]{width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--inkt);border-radius:12px;background:#fff;color:var(--inkt);font:inherit}
+
+/* doorsturen, op het beginscherm en bij de uitslag */
+.delen{display:grid;gap:12px;border-top:2px solid var(--zacht);padding-top:24px}
+.delen h2{font-size:24px}
+.delen .knop{min-height:48px;padding:10px 20px;font-size:16px}
+.v-start .delen{margin-top:clamp(36px,6vw,64px);border-top-color:#2f6f7b}.v-start .delen h2{color:#fff}.v-start .delen .knop{border-color:#fff}
